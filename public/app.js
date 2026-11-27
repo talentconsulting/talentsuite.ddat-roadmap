@@ -374,10 +374,21 @@ function selectRole(id, levelId) {
 function scrollToPoint(p) {
   if (!p) return;
   const host = $('#map');
-  host.scrollTo({ left: p.x * zoom - host.clientWidth / 2, top: p.y * zoom - host.clientHeight / 2, behavior: 'smooth' });
+  // Centre in the part of the map the details drawer doesn't cover
+  const d = $('#details');
+  const covered = !d.hidden && getComputedStyle(d).position === 'absolute' ? d.offsetWidth + 16 : 0;
+  host.scrollTo({ left: p.x * zoom - (host.clientWidth - covered) / 2, top: p.y * zoom - host.clientHeight / 2, behavior: 'smooth' });
 }
 
 // ---------- details panel ----------
+
+function closeDetails() {
+  const d = $('#details');
+  if (d.hidden) return;
+  d.hidden = true;
+  clearHighlight();
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDetails(); });
 
 function showDetails(role, levelId) {
   const d = $('#details');
@@ -407,7 +418,10 @@ function showDetails(role, levelId) {
     ${from.length ? `<p><strong>Roles that could lead here:</strong> ${from.join(', ')}</p>` : ''}
     ${levelHtml}`;
   d.hidden = false;
-  d.querySelector('.close').onclick = () => { d.hidden = true; clearHighlight(); };
+  d.scrollTop = 0;
+  const open = d.querySelector('details[open]');
+  if (open) open.scrollIntoView({ block: 'nearest' });
+  d.querySelector('.close').onclick = closeDetails;
   d.querySelectorAll('[data-goto]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); selectRole(a.dataset.goto); }));
 }
 

@@ -99,7 +99,21 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .map .route { fill: none; stroke: var(--route); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
 .map .route-stop { fill: var(--surface); stroke: var(--route); stroke-width: 3; }
 
-.details { margin-top: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+.map-stage { position: relative; }
+/* Role details: a drawer over the right of the map, scrolling on its own so it is never off-page */
+.details {
+  position: absolute; top: 8px; right: 8px; bottom: 8px; width: min(400px, calc(100% - 16px));
+  overflow: auto; overscroll-behavior: contain;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0 16px 16px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .18);
+}
+.details[hidden] { display: none; }
+.details .close { position: sticky; top: 0; float: right; margin: 10px -6px 0 8px; background: var(--surface); z-index: 1; }
+.details h2 { padding-top: 14px; }
+@media (max-width: 900px) {
+  /* Phones/tablets: a bottom sheet over the page */
+  .details { position: fixed; top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 60vh; z-index: 10; }
+}
 .details h2 { margin: 0 0 4px; font-size: 18px; }
 .details .meta { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
 .details details { border-top: 1px solid var(--line); padding: 8px 0; }
@@ -107,7 +121,6 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .chip { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--line); margin: 0 4px 4px 0; color: var(--muted); }
 .skills { margin: 6px 0 0; padding-left: 18px; }
 .skills li { margin-bottom: 2px; }
-.close { float: right; }
 
 .steps { list-style: none; padding: 0; margin: 10px 0 0; }
 .steps li { position: relative; padding: 0 0 12px 22px; border-left: 4px solid var(--line); margin-left: 6px; }

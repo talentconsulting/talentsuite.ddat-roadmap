@@ -55,8 +55,10 @@
           <button id="zoom-in" class="ghost" aria-label="Zoom in">+</button>
         </div>
       </div>
-      <div id="map" class="map" tabindex="0"></div>
-      <section id="details" class="details" hidden></section>
+      <div class="map-stage">
+        <div id="map" class="map" tabindex="0"></div>
+        <section id="details" class="details" aria-label="Role details" tabindex="-1" hidden></section>
+      </div>
     </main>
   </div>
 
