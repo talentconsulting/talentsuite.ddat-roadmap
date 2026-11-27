@@ -36,8 +36,8 @@
 
       <section class="panel">
         <h2>Plan a journey</h2>
-        <label>From <select id="from"></select></label>
-        <label>To <select id="to"></select></label>
+        <label>From <span class="hint">(optional)</span> <select id="from"></select></label>
+        <label>To <span class="req" aria-hidden="true">*</span> <select id="to" required></select></label>
         <div class="row">
           <button id="route">Find route</button>
           <button id="clear-route" class="ghost">Clear</button>

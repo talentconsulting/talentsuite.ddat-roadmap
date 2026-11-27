@@ -53,6 +53,10 @@ button {
 button.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .muted { color: var(--muted); font-size: 12px; }
+.hint { font-style: italic; }
+.req { color: #c62828; font-weight: 700; }
+.error { color: #c62828; font-size: 12px; margin: 8px 0 0; }
+select[aria-invalid="true"] { border-color: #c62828; }
 
 .results { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow: auto; }
 .results li { padding: 7px 4px; border-top: 1px solid var(--line); cursor: pointer; }

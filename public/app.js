@@ -455,11 +455,39 @@ function lookupRoute(fromLevelId, toRoleId) {
   return idx ? { start: fromLevelId, moves: idx.map((i) => P.moves[i]) } : null;
 }
 
+/** Entry levels: the first stop on each core line outside the Senior Civil Service. */
+function entryLevels() {
+  return P.lines
+    .filter((line) => !line.branchFrom && !roleById.get(line.roleId)?.isSeniorCivilService)
+    .map((line) => line.stops[0]);
+}
+
+/**
+ * Starting from scratch: begin at the target role's own entry level if it has one.
+ * Otherwise start at the most junior entry level (lowest grade) with a route in,
+ * using the cheapest route to break ties.
+ */
+function routeFromScratch(toRoleId) {
+  const entries = entryLevels();
+  const own = entries.find((id) => levelById.get(id)?.roleId === toRoleId);
+  if (own) return { start: own, moves: [] };
+  let best = null, bestKey = [Infinity, Infinity];
+  for (const start of entries) {
+    const route = lookupRoute(start, toRoleId);
+    if (!route) continue;
+    const grade = levelById.get(start).gradeRank?.min ?? Infinity;
+    const cost = route.moves.reduce((sum, m) => sum + m.cost, 0);
+    if (grade < bestKey[0] || (grade === bestKey[0] && cost < bestKey[1])) { best = route; bestKey = [grade, cost]; }
+  }
+  return best;
+}
+
 function planRoute() {
   const from = $('#from').value, to = $('#to').value;
-  if (!from || !to) return;
-  const route = lookupRoute(from, to);
   const out = $('#journey');
+  $('#to').setAttribute('aria-invalid', String(!to));
+  if (!to) { out.innerHTML = '<p class="error">Choose a destination role.</p>'; $('#to').focus(); return; }
+  const route = from ? lookupRoute(from, to) : routeFromScratch(to);
   layers.route.innerHTML = '';
   if (!route) { out.innerHTML = '<p class="muted">No route found between these roles.</p>'; return; }
   const lv = (id) => levelById.get(id);
@@ -485,7 +513,7 @@ function planRoute() {
   out.innerHTML = `
     <p class="muted">${res.steps.length} move${res.steps.length === 1 ? '' : 's'}</p>
     <ol class="steps">
-      <li><div class="type">Start</div><strong>${esc(res.start.level)}</strong></li>
+      <li><div class="type">${from ? 'Start' : 'Start from scratch: entry level'}</div><strong>${esc(res.start.level)}</strong></li>
       ${res.steps.map((s) => `
         <li>
           <div class="type">${esc(P.moveTypes[s.type]?.label || s.type)}</div>
@@ -511,7 +539,7 @@ function buildControls() {
   for (const g of DATA.meta.gradeOrder.slice(1, 9)) $('#grade').add(new Option(g, g));
 
   const from = $('#from'), to = $('#to');
-  from.add(new Option('Choose a starting role level…', ''));
+  from.add(new Option('Start from scratch (entry level)', ''));
   to.add(new Option('Choose a destination role…', ''));
   for (const f of DATA.families) {
     const og = document.createElement('optgroup'); og.label = f.name;
@@ -537,7 +565,8 @@ function buildControls() {
   $('#search-form').addEventListener('submit', runSearch);
   $('#clear').addEventListener('click', () => { $('#search-form').reset(); runSearch(); });
   $('#route').addEventListener('click', planRoute);
-  $('#clear-route').addEventListener('click', () => { layers.route.innerHTML = ''; $('#journey').innerHTML = ''; clearHighlight(); });
+  $('#to').addEventListener('change', () => $('#to').removeAttribute('aria-invalid'));
+  $('#clear-route').addEventListener('click', () => { layers.route.innerHTML = ''; $('#journey').innerHTML = ''; $('#to').removeAttribute('aria-invalid'); clearHighlight(); });
   $('#zoom-in').addEventListener('click', () => { zoom = Math.min(2.5, zoom + 0.15); applyZoom(); });
   $('#zoom-out').addEventListener('click', () => { zoom = Math.max(0.4, zoom - 0.15); applyZoom(); });
   $('#zoom-reset').addEventListener('click', () => { zoom = 1; applyZoom(); });
@@ -559,8 +588,8 @@ function buildControls() {
   buildControls();
   render();
 
-  // Deep links: ?role=data-analyst  or  ?from=<level id>&to=<role id>
+  // Deep links: ?role=data-analyst  or  ?from=<level id>&to=<role id>  (from is optional)
   const qs = new URLSearchParams(location.search);
   if (qs.get('role') && roleById.has(qs.get('role'))) selectRole(qs.get('role'));
-  if (qs.get('from') && qs.get('to')) { $('#from').value = qs.get('from'); $('#to').value = qs.get('to'); planRoute(); }
+  if (qs.get('to')) { $('#from').value = qs.get('from') || ''; $('#to').value = qs.get('to'); planRoute(); }
 })();
